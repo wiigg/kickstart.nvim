@@ -671,19 +671,21 @@ require('lazy').setup({
 
   {
     -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-    'folke/tokyonight.nvim',
+    'rebelot/kanagawa.nvim',
     priority = 1000, -- Make sure to load this before all the other start plugins.
     config = function()
-      ---@diagnostic disable-next-line: missing-fields
-      require('tokyonight').setup {
-        styles = {
-          comments = { italic = false }, -- Disable italics in comments
-        },
+      require('kanagawa').setup {
+        theme = 'dragon',
+        commentStyle = { italic = false },
       }
 
-      vim.cmd.colorscheme 'tokyonight-night'
+      vim.cmd.colorscheme 'kanagawa-dragon'
     end,
   },
+  { 'folke/tokyonight.nvim' },
+  { 'nyoom-engineering/oxocarbon.nvim' },
+  { 'rose-pine/neovim', name = 'rose-pine' },
+  { 'catppuccin/nvim', name = 'catppuccin' },
 
   -- Highlight todo, notes, etc in comments
   {
