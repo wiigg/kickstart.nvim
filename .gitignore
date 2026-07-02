@@ -2,6 +2,8 @@ tags
 test.sh
 .luarc.json
 nvim
+*.log
+.nvimlog
 
 spell/
 
