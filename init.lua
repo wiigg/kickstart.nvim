@@ -89,7 +89,15 @@ vim.diagnostic.config {
   virtual_lines = false, -- Text shows up underneath the line, with virtual lines
 
   -- Auto open the float, so you can easily read the errors when jumping with `[d` and `]d`
-  jump = { float = true },
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float {
+        bufnr = bufnr,
+        scope = 'cursor',
+        focus = false,
+      }
+    end,
+  },
 }
 
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
@@ -365,6 +373,7 @@ require('lazy').setup({
       'mason-org/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
       'b0o/SchemaStore.nvim',
+      'saghen/blink.cmp',
 
       -- Useful status updates for LSP.
       { 'j-hui/fidget.nvim', opts = {} },
@@ -468,7 +477,6 @@ require('lazy').setup({
               analysis = {
                 typeCheckingMode = 'basic',
                 diagnosticSeverityOverrides = {
-                  reportMissingImports = 'none', -- Ruff will handle lint diagnostics
                   reportUnusedImport = 'none', -- Ruff handles these
                   reportUnusedVariable = 'none',
                 },
@@ -526,7 +534,9 @@ require('lazy').setup({
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+      local blink = require 'blink.cmp'
       for name, server in pairs(servers) do
+        server.capabilities = blink.get_lsp_capabilities(server.capabilities)
         vim.lsp.config(name, server)
         vim.lsp.enable(name)
       end
@@ -545,13 +555,11 @@ require('lazy').setup({
         desc = '[F]ormat buffer',
       },
     },
-    init = function()
-      vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
-    end,
+    init = function() vim.o.formatexpr = "v:lua.require'conform'.formatexpr()" end,
     ---@module 'conform'
     ---@type conform.setupOpts
     opts = {
-      notify_on_error = false,
+      notify_on_error = true,
       format_on_save = function(bufnr)
         -- Disable "format_on_save lsp_fallback" for languages that don't
         -- have a well standardized coding style. You can add additional
@@ -561,7 +569,7 @@ require('lazy').setup({
           return nil
         else
           return {
-            timeout_ms = 500,
+            timeout_ms = 1500,
             lsp_format = 'fallback',
           }
         end
@@ -591,9 +599,7 @@ require('lazy').setup({
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
         group = lint_augroup,
         callback = function()
-          if vim.bo.filetype == 'markdown' then
-            lint.try_lint()
-          end
+          if vim.bo.filetype == 'markdown' then lint.try_lint() end
         end,
       })
     end,
@@ -685,10 +691,10 @@ require('lazy').setup({
       vim.cmd.colorscheme 'kanagawa-dragon'
     end,
   },
-  { 'folke/tokyonight.nvim' },
-  { 'nyoom-engineering/oxocarbon.nvim' },
-  { 'rose-pine/neovim', name = 'rose-pine' },
-  { 'catppuccin/nvim', name = 'catppuccin' },
+  { 'folke/tokyonight.nvim', lazy = true },
+  { 'nyoom-engineering/oxocarbon.nvim', lazy = true },
+  { 'rose-pine/neovim', name = 'rose-pine', lazy = true },
+  { 'catppuccin/nvim', name = 'catppuccin', lazy = true },
 
   -- Highlight todo, notes, etc in comments
   {
@@ -741,9 +747,7 @@ require('lazy').setup({
         options = { use_as_default_explorer = true },
       }
       -- Keymap to open file explorer at current file
-      vim.keymap.set('n', '<leader>e', function()
-        require('mini.files').open(vim.api.nvim_buf_get_name(0))
-      end, { desc = 'Open Mini Files at current file' })
+      vim.keymap.set('n', '<leader>e', function() require('mini.files').open(vim.api.nvim_buf_get_name(0)) end, { desc = 'Open Mini Files at current file' })
     end,
   },
 
@@ -822,6 +826,10 @@ require('lazy').setup({
   -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
   -- you can continue same window with `<space>sr` which resumes last telescope search
 }, { ---@diagnostic disable-line: missing-fields
+  rocks = {
+    -- Re-enable if a future plugin declares a LuaRocks dependency.
+    enabled = false,
+  },
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
