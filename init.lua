@@ -669,19 +669,7 @@ require('lazy').setup({
     },
   },
 
-  {
-    -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-    'rebelot/kanagawa.nvim',
-    priority = 1000, -- Make sure to load this before all the other start plugins.
-    config = function()
-      require('kanagawa').setup {
-        theme = 'dragon',
-        commentStyle = { italic = false },
-      }
-
-      vim.cmd.colorscheme 'kanagawa-dragon'
-    end,
-  },
+  { 'rebelot/kanagawa.nvim', lazy = true, opts = { theme = 'dragon', commentStyle = { italic = false } } },
   { 'folke/tokyonight.nvim', lazy = true },
   { 'nyoom-engineering/oxocarbon.nvim', lazy = true },
   { 'rose-pine/neovim', name = 'rose-pine', lazy = true },
@@ -700,7 +688,11 @@ require('lazy').setup({
 
   { -- Collection of various small independent plugins/modules
     'nvim-mini/mini.nvim',
+    priority = 1000,
     config = function()
+      vim.o.termguicolors = true
+      vim.cmd.colorscheme 'rex'
+
       -- Better Around/Inside textobjects
       --
       -- Examples:

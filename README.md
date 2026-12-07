@@ -10,6 +10,11 @@ A starting point for Neovim that is:
 
 **NOT** a Neovim distribution, but instead a starting point for your configuration.
 
+## Colours
+
+The default `rex` colourscheme uses Neon Arcade on a dark terminal background and
+Merino Light on a light one. To apply it in an open session, run `:colorscheme rex`.
+
 ## Installation
 
 ### Install Neovim
