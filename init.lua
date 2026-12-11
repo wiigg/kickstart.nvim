@@ -414,7 +414,10 @@ require('lazy').setup({
           --
           -- This may be unwanted, since they displace some of your code
           if client and client:supports_method('textDocument/inlayHint', event.buf) then
-            map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }) end, '[T]oggle Inlay [H]ints')
+            map('<leader>th', function()
+              local filter = { bufnr = event.buf }
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+            end, '[T]oggle Inlay [H]ints')
           end
         end,
       })
@@ -710,8 +713,14 @@ require('lazy').setup({
         },
         options = { use_as_default_explorer = true },
       }
-      -- Keymap to open file explorer at current file
-      vim.keymap.set('n', '<leader>e', function() require('mini.files').open(vim.api.nvim_buf_get_name(0)) end, { desc = 'Open Mini Files at current file' })
+      vim.keymap.set('n', '<leader>e', function()
+        local path = vim.api.nvim_buf_get_name(0)
+        if not vim.uv.fs_stat(path) then
+          local parent = vim.fs.dirname(path)
+          path = parent and vim.fn.isdirectory(parent) == 1 and parent or nil
+        end
+        require('mini.files').open(path)
+      end, { desc = 'Open Mini Files at current file' })
     end,
   },
 
