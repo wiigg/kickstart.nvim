@@ -2,7 +2,8 @@
 
 Personal Neovim config for macOS, based on Kickstart. The default `rex`
 colourscheme uses Neon Arcade for dark backgrounds and Merino Light for light
-backgrounds. Run `:colorscheme rex` to switch back to it.
+backgrounds. Use `:colorscheme kanagawa-dragon` for the alternate theme and
+`:colorscheme rex` to switch back.
 
 ## Setup
 

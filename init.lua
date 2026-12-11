@@ -636,10 +636,6 @@ require('lazy').setup({
   },
 
   { 'rebelot/kanagawa.nvim', lazy = true, opts = { theme = 'dragon', commentStyle = { italic = false } } },
-  { 'folke/tokyonight.nvim', lazy = true },
-  { 'nyoom-engineering/oxocarbon.nvim', lazy = true },
-  { 'rose-pine/neovim', name = 'rose-pine', lazy = true },
-  { 'catppuccin/nvim', name = 'catppuccin', lazy = true },
 
   -- Highlight todo, notes, etc in comments
   {
