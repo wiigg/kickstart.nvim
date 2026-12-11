@@ -165,6 +165,19 @@ require('lazy').setup({
         topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
         changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
       },
+      on_attach = function(bufnr)
+        local gitsigns = require 'gitsigns'
+        for key, direction in pairs { [']c'] = 'next', ['[c'] = 'prev' } do
+          vim.keymap.set('n', key, function()
+            if vim.wo.diff then
+              vim.cmd.normal { vim.v.count1 .. key, bang = true }
+            else
+              gitsigns.nav_hunk(direction)
+            end
+          end, { buffer = bufnr, desc = 'Go to ' .. direction .. ' Git hunk' })
+        end
+        vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { buffer = bufnr, desc = 'Preview Git hunk' })
+      end,
     },
   },
   -- Plugins can also lazy-load on events instead of loading at startup.
@@ -186,7 +199,7 @@ require('lazy').setup({
       spec = {
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
         { '<leader>t', group = '[T]oggle' },
-        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
+        { '<leader>h', group = 'Git [H]unk' },
         { 'gr', group = 'LSP Actions', mode = { 'n' } },
       },
     },
@@ -722,6 +735,7 @@ require('lazy').setup({
         'vim',
         'vimdoc',
         'yaml',
+        'zsh',
       }
 
       local treesitter = require 'nvim-treesitter'
@@ -743,8 +757,8 @@ require('lazy').setup({
           -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
           -- vim.wo.foldmethod = 'expr'
 
-          -- enables treesitter based indentation
-          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- The Zsh parser has no indentation query. Keep its filetype indent script.
+          if language ~= 'zsh' then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
         end,
       })
     end,
