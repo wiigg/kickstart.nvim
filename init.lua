@@ -498,14 +498,7 @@ require('lazy').setup({
       statusline.section_location = function() return '%2l:%-2v' end
 
       local files = require 'mini.files'
-      files.setup {
-        mappings = {
-          go_in_plus = '<CR>',
-          go_out = 'h',
-          close = 'q',
-        },
-        options = { use_as_default_explorer = true },
-      }
+      files.setup { mappings = { go_in_plus = '<CR>' } }
       vim.keymap.set('n', '<leader>e', function()
         local path = vim.api.nvim_buf_get_name(0)
         if vim.uv.fs_stat(path) then return files.open(path) end
