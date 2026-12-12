@@ -556,8 +556,7 @@ require('lazy').setup({
           if not vim.treesitter.language.add(language) then return end
           vim.treesitter.start(buf, language)
 
-          -- The Zsh parser has no indentation query. Keep its filetype indent script.
-          if language ~= 'zsh' then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+          if vim.treesitter.query.get(language, 'indents') then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
         end,
       })
     end,
