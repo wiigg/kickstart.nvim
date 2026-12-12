@@ -360,9 +360,7 @@ require('lazy').setup({
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
-      local blink = require 'blink.cmp'
       for name, server in pairs(servers) do
-        server.capabilities = blink.get_lsp_capabilities(server.capabilities)
         vim.lsp.config(name, server)
         vim.lsp.enable(name)
       end
@@ -431,23 +429,10 @@ require('lazy').setup({
 
   {
     'saghen/blink.cmp',
-    event = 'VimEnter',
     version = '1.*',
     ---@module 'blink.cmp'
     ---@type blink.cmp.Config
     opts = {
-      keymap = {
-        preset = 'default',
-      },
-
-      appearance = {
-        nerd_font_variant = 'mono',
-      },
-
-      completion = {
-        documentation = { auto_show = false, auto_show_delay_ms = 500 },
-      },
-
       sources = {
         default = { 'lsp', 'path', 'snippets' },
       },
