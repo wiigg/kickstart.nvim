@@ -497,7 +497,8 @@ require('lazy').setup({
       ---@diagnostic disable-next-line: duplicate-set-field
       statusline.section_location = function() return '%2l:%-2v' end
 
-      require('mini.files').setup {
+      local files = require 'mini.files'
+      files.setup {
         mappings = {
           go_in_plus = '<CR>',
           go_out = 'h',
@@ -507,11 +508,10 @@ require('lazy').setup({
       }
       vim.keymap.set('n', '<leader>e', function()
         local path = vim.api.nvim_buf_get_name(0)
-        if not vim.uv.fs_stat(path) then
-          local parent = vim.fs.dirname(path)
-          path = parent and vim.fn.isdirectory(parent) == 1 and parent or nil
-        end
-        require('mini.files').open(path)
+        if vim.uv.fs_stat(path) then return files.open(path) end
+
+        local parent = vim.fs.dirname(path)
+        files.open(vim.fn.isdirectory(parent) == 1 and parent or nil)
       end, { desc = 'Open Mini Files at current file' })
     end,
   },
