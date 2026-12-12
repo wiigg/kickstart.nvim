@@ -60,7 +60,8 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   callback = function() vim.hl.hl_op() end,
 })
 
-local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
+local lazy_root = vim.fn.stdpath 'data' .. '/lazy'
+local lazypath = lazy_root .. '/lazy.nvim'
 if not vim.uv.fs_stat(lazypath) then
   local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
   local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
@@ -318,34 +319,32 @@ require('lazy').setup({
         ts_ls = {},
 
         lua_ls = {
-          on_init = function(client)
-            if client.workspace_folders then
-              local path = client.workspace_folders[1].name
-              if path ~= vim.fn.stdpath 'config' and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then return end
-            end
+          before_init = function(_, config)
+            local root = config.root_dir and vim.uv.fs_realpath(config.root_dir)
+            if not root or root ~= vim.uv.fs_realpath(vim.fn.stdpath 'config') then return end
+            if vim.uv.fs_stat(root .. '/.luarc.json') or vim.uv.fs_stat(root .. '/.luarc.jsonc') then return end
 
-            local library = vim.api.nvim_get_runtime_file('', true)
-            vim.list_extend(library, {
-              '${3rd}/luv/library',
-              '${3rd}/busted/library',
-            })
-
-            client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
-              runtime = {
-                version = 'LuaJIT',
-                path = { 'lua/?.lua', 'lua/?/init.lua' },
-              },
-              workspace = {
-                checkThirdParty = false,
-                -- Indexing the full runtime path gives LuaLS plugin types and can slow analysis.
-                --  See https://github.com/neovim/nvim-lspconfig/issues/3189
-                library = library,
+            config.settings = vim.tbl_deep_extend('force', config.settings or {}, {
+              Lua = {
+                runtime = { version = 'LuaJIT', path = { 'lua/?.lua', 'lua/?/init.lua' } },
+                workspace = {
+                  checkThirdParty = false,
+                  -- Only index plugin types referenced by this config's annotations.
+                  library = {
+                    vim.env.VIMRUNTIME,
+                    '${3rd}/luv/library',
+                    lazypath .. '/lua/lazy/types.lua',
+                    lazy_root .. '/blink.cmp/lua/blink/cmp/config',
+                    lazy_root .. '/conform.nvim/lua/conform/types.lua',
+                    lazy_root .. '/gitsigns.nvim/lua/gitsigns/config.lua',
+                    lazy_root .. '/mason.nvim/lua/mason/settings.lua',
+                    lazy_root .. '/todo-comments.nvim/lua/todo-comments/config.lua',
+                    lazy_root .. '/which-key.nvim/lua/which-key/config.lua',
+                  },
+                },
               },
             })
           end,
-          settings = {
-            Lua = {},
-          },
         },
         bashls = {},
       }
