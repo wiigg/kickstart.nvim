@@ -51,7 +51,7 @@ vim.diagnostic.config {
   },
 }
 
-vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic location list' })
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 vim.api.nvim_create_autocmd('TextYankPost', {
@@ -259,14 +259,7 @@ require('lazy').setup({
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
-          local map = function(keys, func, desc, mode)
-            mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
-          end
-
-          map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
-          map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
-          map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+          vim.keymap.set('n', 'grD', vim.lsp.buf.declaration, { buf = event.buf, desc = 'LSP: [G]oto [D]eclaration' })
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
           if client and client.name == 'ruff' then
@@ -277,10 +270,10 @@ require('lazy').setup({
           if client and client:supports_method(highlight_method, event.buf) then enable_document_highlights(event.buf) end
 
           if client and client:supports_method('textDocument/inlayHint', event.buf) then
-            map('<leader>th', function()
+            vim.keymap.set('n', '<leader>th', function()
               local filter = { bufnr = event.buf }
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
-            end, '[T]oggle Inlay [H]ints')
+            end, { buf = event.buf, desc = 'LSP: [T]oggle Inlay [H]ints' })
           end
         end,
       })
