@@ -50,3 +50,9 @@ JavaScript and TypeScript files (including JSX and TSX) get automatic import
 sorting and formatting only when Conform finds a Biome config. Without one,
 saving leaves the file as written. Press `<leader>f` to run Biome manually.
 Use `:ConformInfo` to see which tools are available for the current buffer.
+
+## Markdown linting
+
+When you open a Markdown file, leave insert mode or save, `markdownlint-cli2`
+checks the current editable buffer using the nearest config in its directory
+or a parent. Neovim ignores project file globs to keep other files untouched.

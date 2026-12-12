@@ -416,11 +416,37 @@ require('lazy').setup({
       -- Project globs combined with automatic fixes can rewrite files outside this buffer.
       lint.linters['markdownlint-cli2'].args = { '--no-globs', '-' }
 
+      local markdown_configs = {
+        '.markdownlint-cli2.jsonc',
+        '.markdownlint-cli2.yaml',
+        '.markdownlint-cli2.cjs',
+        '.markdownlint-cli2.mjs',
+        '.markdownlint.jsonc',
+        '.markdownlint.json',
+        '.markdownlint.yaml',
+        '.markdownlint.yml',
+        '.markdownlint.cjs',
+        '.markdownlint.mjs',
+      }
+
       local lint_augroup = vim.api.nvim_create_augroup('kickstart-lint', { clear = true })
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
         group = lint_augroup,
         callback = function()
-          if vim.bo.filetype == 'markdown' then lint.try_lint() end
+          if vim.bo.filetype ~= 'markdown' or vim.bo.buftype ~= '' or vim.bo.readonly or not vim.bo.modifiable then return end
+          local path = vim.fs.normalize(vim.api.nvim_buf_get_name(0), { plain = true })
+          if path == '' then return end
+
+          -- Stdin has no filename. Give all config formats equal priority so the nearest wins.
+          local cwd = vim.fs.root(path, { markdown_configs }) or vim.fs.dirname(path)
+          if cwd == vim.fn.getcwd() then return lint.try_lint() end
+
+          -- nvim-lint's cwd option uses :cd, which clears window and tab directories.
+          local changed, previous = pcall(vim.fn.chdir, cwd)
+          if not changed or previous == '' then return end
+          local ok, err = pcall(lint.try_lint)
+          vim.fn.chdir(previous)
+          if not ok then error(err) end
         end,
       })
     end,
