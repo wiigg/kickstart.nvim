@@ -529,10 +529,9 @@ require('lazy').setup({
 
           local language = vim.treesitter.language.get_lang(filetype)
           if not language then return end
-
           if not vim.treesitter.language.add(language) then return end
-          vim.treesitter.start(buf, language)
 
+          if vim.treesitter.query.get(language, 'highlights') then vim.treesitter.start(buf, language) end
           if vim.treesitter.query.get(language, 'indents') then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
         end,
       })
