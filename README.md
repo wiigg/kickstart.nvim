@@ -7,6 +7,8 @@ backgrounds. Use `:colorscheme kanagawa-dragon` for the alternate theme and
 
 ## Setup
 
+This config requires Neovim 0.13 or later.
+
 This config is a submodule of the dotfiles repo. On a new Mac, clone the dotfiles
 with submodules and follow the Homebrew, Stow and mise steps in the
 [dotfiles install guide](https://github.com/wiigg/dotfiles#install).
