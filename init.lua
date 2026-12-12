@@ -384,16 +384,14 @@ require('lazy').setup({
     opts = {
       notify_on_error = true,
       format_on_save = function(bufnr)
-        -- C and C++ use manual formatting so projects can choose their own style.
-        local disable_filetypes = { c = true, cpp = true }
-        if disable_filetypes[vim.bo[bufnr].filetype] then
-          return nil
-        else
-          return {
-            timeout_ms = 1500,
-            lsp_format = 'fallback',
-          }
-        end
+        local ft = vim.bo[bufnr].filetype
+        if ft == 'c' or ft == 'cpp' then return nil end
+
+        -- Conform sets Biome's working directory only when it finds a project config.
+        local biome_filetypes = { javascript = true, javascriptreact = true, typescript = true, typescriptreact = true }
+        if biome_filetypes[ft] and not require('conform').get_formatter_info('biome', bufnr).cwd then return nil end
+
+        return { timeout_ms = 1500, lsp_format = 'fallback' }
       end,
       formatters_by_ft = {
         lua = { 'stylua' },

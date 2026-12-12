@@ -41,9 +41,12 @@ Use `Ctrl+w` then `h`, `j`, `k` or `l` for Neovim splits. In Rex, use
 
 ## Formatting
 
-On save, Conform runs StyLua for Lua, Biome import sorting followed by formatting
-for JavaScript and TypeScript (including JSX and TSX), Ruff import sorting
-followed by formatting for Python, and `gofumpt` followed by `goimports` for Go.
-An attached language server can format when no configured formatter is available.
-C and C++ use manual formatting. Use `:ConformInfo` to see which tools are
-available for the current buffer.
+On save, Conform runs StyLua for Lua, Ruff import sorting and formatting for
+Python, and `gofumpt` followed by `goimports` for Go. An attached language server
+can format when no configured formatter is available. C and C++ use manual
+formatting.
+
+JavaScript and TypeScript files (including JSX and TSX) get automatic import
+sorting and formatting only when Conform finds a Biome config. Without one,
+saving leaves the file as written. Press `<leader>f` to run Biome manually.
+Use `:ConformInfo` to see which tools are available for the current buffer.
