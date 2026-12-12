@@ -415,6 +415,8 @@ require('lazy').setup({
       lint.linters_by_ft = {
         markdown = { 'markdownlint-cli2' },
       }
+      -- Project globs combined with automatic fixes can rewrite files outside this buffer.
+      lint.linters['markdownlint-cli2'].args = { '--no-globs', '-' }
 
       local lint_augroup = vim.api.nvim_create_augroup('kickstart-lint', { clear = true })
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
