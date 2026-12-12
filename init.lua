@@ -225,6 +225,37 @@ require('lazy').setup({
       { 'j-hui/fidget.nvim', opts = {} },
     },
     config = function()
+      local highlight_method = 'textDocument/documentHighlight'
+      local highlight_group = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = true })
+
+      local function enable_document_highlights(buf)
+        local scope = { group = highlight_group, buf = buf }
+        if #vim.api.nvim_get_autocmds(scope) > 0 then return end
+
+        vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+          group = highlight_group,
+          buf = buf,
+          callback = vim.lsp.buf.document_highlight,
+        })
+        vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+          group = highlight_group,
+          buf = buf,
+          callback = vim.lsp.buf.clear_references,
+        })
+        vim.api.nvim_create_autocmd('LspDetach', {
+          group = highlight_group,
+          buf = buf,
+          callback = function(event)
+            -- LspDetach fires while the departing client is still attached.
+            for _, client in ipairs(vim.lsp.get_clients { bufnr = buf, method = highlight_method }) do
+              if client.id ~= event.data.client_id then return end
+            end
+            vim.lsp.util.buf_clear_references(buf)
+            vim.api.nvim_clear_autocmds(scope)
+          end,
+        })
+      end
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -243,28 +274,7 @@ require('lazy').setup({
             client.server_capabilities.hoverProvider = false
           end
 
-          if client and client:supports_method('textDocument/documentHighlight', event.buf) then
-            local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
-            vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buf = event.buf,
-              group = highlight_augroup,
-              callback = vim.lsp.buf.document_highlight,
-            })
-
-            vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buf = event.buf,
-              group = highlight_augroup,
-              callback = vim.lsp.buf.clear_references,
-            })
-
-            vim.api.nvim_create_autocmd('LspDetach', {
-              group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-              callback = function(event2)
-                vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buf = event2.buf }
-              end,
-            })
-          end
+          if client and client:supports_method(highlight_method, event.buf) then enable_document_highlights(event.buf) end
 
           if client and client:supports_method('textDocument/inlayHint', event.buf) then
             map('<leader>th', function()
