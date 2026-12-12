@@ -27,6 +27,8 @@ grep include dotfiles, respect ignore files and skip `.git`.
 | Keys | Action |
 | --- | --- |
 | `<leader>sf` / `<leader>sg` | Find files / search file contents. |
+| `<leader>s/` | Search the saved contents of open files on disk. |
+| `<leader>/` | Search the current buffer, including unsaved edits. |
 | `<leader>sn` / `<leader><leader>` | Find config files / switch buffers. |
 | `<leader>e` | Reveal the current file, or open its parent for a new file. |
 | `]c` / `[c` | Jump to the next / previous Git hunk or diff change. |

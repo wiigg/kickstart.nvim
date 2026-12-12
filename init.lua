@@ -197,10 +197,10 @@ require('lazy').setup({
         function()
           builtin.live_grep {
             grep_open_files = true,
-            prompt_title = 'Live Grep in Open Files',
+            prompt_title = 'Search Open Files on Disk',
           }
         end,
-        { desc = '[S]earch [/] in Open Files' }
+        { desc = '[S]earch [/] open files on disk' }
       )
 
       vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config' } end, { desc = '[S]earch [N]eovim files' })
